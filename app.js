@@ -614,7 +614,40 @@ async function boot() {
         );
       });
 
-    channel.subscribe(async status => {
+    
+channel.subscribe(async (status, err) => {
+  console.log("[HIMA Realtime]", status, err);
+
+  if (status === "SUBSCRIBED") {
+    connected = true;
+
+    $("connectionStatus").textContent = "🟢 オンライン";
+    $("playerState").textContent = "ワールド参加中";
+
+    await updatePresence();
+    updatePresenceList();
+
+    notify("HIMA WORLDに接続しました！");
+  }
+
+  if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+    console.error("Realtime接続エラー:", err);
+    console.error("原因詳細:", err?.cause);
+
+    $("connectionStatus").textContent = "🔴 接続エラー";
+
+    notify(
+      status + ": " +
+      (err?.message || "接続原因を確認してください")
+    );
+  }
+
+  if (status === "CLOSED") {
+    connected = false;
+    $("connectionStatus").textContent = "⚪ 接続終了";
+  }
+});
+
       if (status === "SUBSCRIBED") {
         connected = true;
 
