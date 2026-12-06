@@ -1,30 +1,10 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const configured = false;
+const db = null;
+const auth = null;
 
-const firebaseConfig = {
-  apiKey: "ここに_API_KEY",
-  authDomain: "ここに_PROJECT_ID.firebaseapp.com",
-  projectId: "ここに_PROJECT_ID",
-  storageBucket: "ここに_PROJECT_ID.appspot.com",
-  messagingSenderId: "ここに_MESSAGING_SENDER_ID",
-  appId: "ここに_APP_ID"
-};
-
-const configured = !Object.values(firebaseConfig).some(
-  value => String(value).startsWith("ここに")
-);
-
-let app = null;
-let db = null;
-let auth = null;
-
-if (configured) {
-  app = initializeApp(firebaseConfig);
-  db = getFirestore(app);
-  auth = getAuth(app);
+async function signInAnonymously() {
+  throw new Error("Firebaseはまだ設定されていません。");
 }
 
 export { db, auth, signInAnonymously, configured };
-
