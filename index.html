@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172b">
+  <title>HIMA WORLD｜みんなのオンライン広場</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game" aria-label="3Dの広場"></main>
+  <header class="topbar">
+    <div class="brand">HIMA <span>WORLD</span></div>
+    <div class="status" id="connectionStatus">🌐 接続準備中</div>
+  </header>
+  <section class="panel profile">
+    <h2>あなたのプロフィール</h2>
+    <div class="profile-row">
+      <div class="avatar">😎</div>
+      <div><strong id="playerName">ゲストプレイヤー</strong><small id="playerState">広場を散策中</small></div>
+    </div>
+  </section>
+  <section class="panel nearby">
+    <h2>📍 近くにいる人</h2>
+    <div id="nearbyList" class="empty">接続すると近くのプレイヤーが表示されます。</div>
+  </section>
+  <section class="panel help">
+    <b>移動方法</b><br>
+    PC：W A S D / 矢印キー<br>
+    スマホ：画面下の方向ボタン<br>
+    マウス：ドラッグで視点変更
+  </section>
+  <nav class="actions" aria-label="ゲームメニュー">
+    <button class="action" id="mapBtn" type="button">🗺️ マップ</button>
+    <button class="action primary" id="voiceBtn" type="button">🎙️ マイクON</button>
+    <button class="action" id="chatBtn" type="button">💬 チャット</button>
+  </nav>
+  <div class="mobile-controls" aria-label="移動操作">
+    <button data-move="forward" aria-label="前へ">▲</button>
+    <div><button data-move="left" aria-label="左へ">◀</button><button data-move="back" aria-label="後ろへ">▼</button><button data-move="right" aria-label="右へ">▶</button></div>
+  </div>
+  <section class="chat-panel panel" id="chatPanel" hidden>
+    <div class="chat-heading"><strong>💬 ワールドチャット</strong><button id="closeChat" aria-label="閉じる">×</button></div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="chatForm"><input id="chatInput" maxlength="300" placeholder="メッセージを入力…" autocomplete="off"><button type="submit">送信</button></form>
+  </section>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

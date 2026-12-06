@@ -1,0 +1,27 @@
+ :root{color-scheme:dark;--panel:rgba(19,29,53,.92);--line:rgba(255,255,255,.14);--mint:#65f0c1}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#10172b;color:#fff}
+button,input{font:inherit}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+.topbar{position:fixed;z-index:3;left:16px;right:16px;top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.brand,.status,.panel,.action{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 35px #0003}
+.brand{padding:10px 15px;border-radius:16px;font-weight:850;letter-spacing:.04em}.brand span{color:var(--mint)}
+.status{padding:9px 13px;border-radius:14px;font-size:13px;color:#d8e3ff}
+.panel{position:fixed;z-index:2;border-radius:18px;padding:14px}
+.profile{left:16px;top:76px;width:210px}.profile h2,.nearby h2{font-size:14px;margin:0 0 10px;color:#d8e3ff}
+.avatar{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8d7bff,#56e4c0);display:grid;place-items:center;font-size:22px}
+.profile-row{display:flex;align-items:center;gap:10px}.profile-row strong{display:block;font-size:14px}.profile-row small{color:#a9badc}
+.nearby{right:16px;top:76px;width:230px}.empty{font-size:12px;color:#a9badc;line-height:1.6}.nearby-person{font-size:12px;padding:6px 0;border-top:1px solid var(--line)}
+.help{left:16px;bottom:16px;max-width:310px;font-size:12px;line-height:1.7;color:#d2ddf4}.help b{color:var(--mint)}
+.actions{position:fixed;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:center}
+.action{border-radius:15px;padding:12px 15px;color:white;font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap}
+.action.primary{background:#176e62;border-color:#5ee6bf}.action:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+#notice{position:fixed;z-index:8;left:50%;top:78px;transform:translateX(-50%);background:#17233d;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;display:none;max-width:90%;text-align:center}
+.chat-panel{z-index:6;right:16px;bottom:82px;width:min(340px,calc(100vw - 32px));height:360px;display:flex;flex-direction:column;gap:10px}
+.chat-panel[hidden]{display:none}.chat-heading{display:flex;justify-content:space-between;align-items:center}.chat-heading button{background:none;color:white;border:0;font-size:24px;cursor:pointer}
+.messages{flex:1;overflow:auto;font-size:13px;line-height:1.5}.message{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.message small{color:#9fb3d7;display:block}
+#chatForm{display:flex;gap:6px}#chatInput{min-width:0;flex:1;background:#0e172b;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}#chatForm button{border:0;border-radius:10px;background:#176e62;color:white;padding:0 12px}
+.mobile-controls{display:none;position:fixed;z-index:4;left:12px;bottom:90px;gap:4px;flex-direction:column;align-items:center}.mobile-controls>div{display:flex;gap:4px}
+.mobile-controls button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#14223dcc;color:#fff;font-weight:bold}
+@media(max-width:650px){.topbar{left:10px;right:10px;top:10px}.brand{font-size:13px}.status{font-size:10px}.profile{left:10px;top:66px;width:170px;padding:10px}.nearby{right:10px;top:66px;width:155px;padding:10px}.help{display:none}.actions{bottom:12px;gap:5px}.action{padding:10px 9px;font-size:11px}.mobile-controls{display:flex}.chat-panel{right:10px;bottom:75px}.messages{min-height:100px}}
