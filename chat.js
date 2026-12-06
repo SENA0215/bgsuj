@@ -1,5 +1,4 @@
-import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js"; from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js/10.12.2/build/firebase-firestore.js";
-
+import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 export function startChat(db, uid, onMessages) {
   if (!db) return () => {};
   const messagesRef = collection(db, "worldMessages");
