@@ -1,7 +1,4 @@
-// Firebase Consoleで作成したWebアプリの設定値をここに貼り付けてください。
-// APIキー等はFirebaseのセキュリティルール・許可ドメイン設定とセットで管理してください。
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -15,8 +12,13 @@ const firebaseConfig = {
   appId: "ここに_APP_ID"
 };
 
-const configured = !Object.values(firebaseConfig).some(value => String(value).startsWith("ここに"));
-let app = null, db = null, auth = null;
+const configured = !Object.values(firebaseConfig).some(
+  value => String(value).startsWith("ここに")
+);
+
+let app = null;
+let db = null;
+let auth = null;
 
 if (configured) {
   app = initializeApp(firebaseConfig);
@@ -25,3 +27,4 @@ if (configured) {
 }
 
 export { db, auth, signInAnonymously, configured };
+
