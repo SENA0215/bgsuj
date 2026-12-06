@@ -1,24 +1,98 @@
-import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-export function startMultiplayer(db, uid, onPlayers) {
-  if (!db || !uid) return { updatePosition() {}, stop() {} };
-  const playersRef = collection(db, "worldPlayers");
-  const myRef = doc(db, "worldPlayers", uid);
-  let latest = { x: 0, y: 0 }, lastWrite = 0;
-  const unsubscribe = onSnapshot(playersRef, snapshot => {
-    const players = [];
-    snapshot.forEach(item => { if (item.id !== uid) players.push({ id: item.id, ...item.data() }); });
-    onPlayers(players);
-  }, error => console.error("プレイヤー同期エラー:", error));
-  const updatePosition = position => {
-    latest = position;
+import { fb } from "./firebase-config.js";
+
+const WORLD_ID = "main";
+export const VOICE_RADIUS = 18;
+
+export function startMultiplayer(db, uid, onPlayers, playerName) {
+  const playersRef = fb.collection(
+    db, "worlds", WORLD_ID, "players"
+  );
+
+  const myRef = fb.doc(
+    db, "worlds", WORLD_ID, "players", uid
+  );
+
+  let position = { x: 0, z: 3 };
+  let voiceEnabled = false;
+  let lastWrite = 0;
+  let stopped = false;
+
+  async function publish(force = false) {
+    if (stopped) return;
+
     const now = Date.now();
-    if (now - lastWrite < 1000) return;
+
+    if (!force && now - lastWrite < 1000) return;
+
     lastWrite = now;
-    setDoc(myRef, { x: latest.x, y: latest.y, name: "ゲスト", updatedAt: serverTimestamp() }, { merge: true })
-      .catch(error => console.error("位置情報の保存に失敗:", error));
+
+    try {
+      await fb.setDoc(myRef, {
+        name: playerName,
+        x: position.x,
+        z: position.z,
+        voiceEnabled,
+        clientTime: now,
+        updatedAt: fb.serverTimestamp()
+      }, { merge: true });
+    } catch (error) {
+      console.error("位置同期エラー:", error);
+    }
+  }
+
+  const unsubscribe = fb.onSnapshot(
+    playersRef,
+    snapshot => {
+      const now = Date.now();
+      const players = [];
+
+      snapshot.forEach(item => {
+        if (item.id === uid) return;
+
+        const data = item.data();
+
+        if (now - (data.clientTime || 0) > 25000) return;
+
+        players.push({
+          uid: item.id,
+          name: data.name || "ゲスト",
+          x: Number(data.x) || 0,
+          z: Number(data.z) || 0,
+          voiceEnabled: data.voiceEnabled === true
+        });
+      });
+
+      onPlayers(players);
+    },
+    error => console.error("プレイヤー取得エラー:", error)
+  );
+
+  function updatePosition(nextPosition) {
+    position = {
+      x: nextPosition.x,
+      z: nextPosition.y
+    };
+
+    publish();
+  }
+
+  function setVoiceEnabled(enabled) {
+    voiceEnabled = enabled;
+    return publish(true);
+  }
+
+  function stop() {
+    stopped = true;
+    unsubscribe();
+    fb.deleteDoc(myRef).catch(() => {});
+  }
+
+  publish(true);
+
+  return {
+    updatePosition,
+    setVoiceEnabled,
+    stop
   };
-  const stop = () => { unsubscribe(); deleteDoc(myRef).catch(() => {}); };
-  addEventListener("beforeunload", stop, { once: true });
-  return { updatePosition, stop };
 }
