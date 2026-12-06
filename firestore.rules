@@ -1,29 +1,110 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
 
-    match /worldPlayers/{playerId} {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /worlds/{worldId}/players/{playerId} {
       allow read: if signedIn();
+
       allow create, update: if signedIn()
         && request.auth.uid == playerId
-        && request.resource.data.keys().hasOnly(['x', 'y', 'name', 'updatedAt'])
+        && request.resource.data.keys().hasOnly([
+          'name',
+          'x',
+          'z',
+          'voiceEnabled',
+          'clientTime',
+          'updatedAt'
+        ])
+        && request.resource.data.name is string
         && request.resource.data.x is number
-        && request.resource.data.y is number
-        && request.resource.data.name is string;
-      allow delete: if signedIn() && request.auth.uid == playerId;
+        && request.resource.data.z is number
+        && request.resource.data.voiceEnabled is bool
+        && request.resource.data.clientTime is number;
+
+      allow delete: if signedIn()
+        && request.auth.uid == playerId;
+    }
+
+    match /worlds/{worldId}/voiceRooms/{roomId} {
+
+      function isMember() {
+        return signedIn()
+          && request.auth.uid in resource.data.members;
+      }
+
+      allow read: if isMember();
+
+      allow create: if signedIn()
+        && request.resource.data.caller == request.auth.uid
+        && request.resource.data.callee is string
+        && request.resource.data.caller != request.resource.data.callee
+        && request.resource.data.members.size() == 2
+        && request.resource.data.members.hasAll([
+          request.resource.data.caller,
+          request.resource.data.callee
+        ]);
+
+      allow update: if signedIn() && (
+        (
+          request.auth.uid == resource.data.caller
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['offer', 'updatedAt'])
+        )
+        ||
+        (
+          request.auth.uid == resource.data.callee
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['answer', 'updatedAt'])
+        )
+      );
+
+      allow delete: if signedIn()
+        && request.auth.uid == resource.data.caller;
+
+      match /callerCandidates/{candidateId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(
+            /databases/$(database)/documents/worlds/$(worldId)/voiceRooms/$(roomId)
+          ).data.members;
+
+        allow create: if signedIn()
+          && request.auth.uid in get(
+            /databases/$(database)/documents/worlds/$(worldId)/voiceRooms/$(roomId)
+          ).data.members
+          && request.resource.data.keys().hasOnly(['candidate'])
+          && request.resource.data.candidate is map;
+      }
+
+      match /calleeCandidates/{candidateId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(
+            /databases/$(database)/documents/worlds/$(worldId)/voiceRooms/$(roomId)
+          ).data.members;
+
+        allow create: if signedIn()
+          && request.auth.uid in get(
+            /databases/$(database)/documents/worlds/$(worldId)/voiceRooms/$(roomId)
+          ).data.members
+          && request.resource.data.keys().hasOnly(['candidate'])
+          && request.resource.data.candidate is map;
+      }
     }
 
     match /worldMessages/{messageId} {
       allow read: if signedIn();
+
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['name', 'text', 'createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 24
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 300;
-      allow update, delete: if false;
     }
   }
 }
