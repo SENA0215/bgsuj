@@ -4,7 +4,7 @@ const db = null;
 const auth = null;
 
 async function signInAnonymously() {
-  throw new Error("Firebaseはまだ設定されていません。");
+  throw new Error("Firebase未設定");
 }
 
 export { db, auth, signInAnonymously, configured };
